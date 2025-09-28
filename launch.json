@@ -1,0 +1,38 @@
+{
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "name": "Launch fintech-lite",
+      "type": "go",
+      "request": "launch",
+      "mode": "debug",
+      "program": "${workspaceFolder}/fintech-lite/cmd/fintech-lite",
+      "cwd": "${workspaceFolder}/fintech-lite",
+      "envFile": "${workspaceFolder}/fintech-lite/.env",
+      "stopOnEntry": false,
+      "showLog": true
+    },
+    {
+      "name": "Debug Tests (single file)",
+      "type": "go",
+      "request": "launch",
+      "mode": "test",
+      "program": "${fileDirname}",
+      "cwd": "${workspaceFolder}/fintech-lite",
+      "envFile": "${workspaceFolder}/fintech-lite/.env",
+      "showLog": true
+    },
+    {
+      "name": "Launch fintech-lite (with CLI args)",
+      "type": "go",
+      "request": "launch",
+      "mode": "debug",
+      "program": "${workspaceFolder}/fintech-lite/cmd/fintech-lite",
+      "cwd": "${workspaceFolder}/fintech-lite",
+      "envFile": "${workspaceFolder}/fintech-lite/.env",
+      "args": ["--migrate"],
+      "stopOnEntry": false,
+      "showLog": true
+    }
+  ]
+}

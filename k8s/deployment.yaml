@@ -1,0 +1,90 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: fintech-lite
+  namespace: fintech
+  labels:
+    app: fintech-lite
+    tier: backend
+    version: v1
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: fintech-lite
+      tier: backend
+  strategy:
+    type: RollingUpdate
+    rollingUpdate:
+      maxSurge: 1
+      maxUnavailable: 0
+  template:
+    metadata:
+      labels:
+        app: fintech-lite
+        tier: backend
+        version: v1
+      annotations:
+        prometheus.io/scrape: "true"
+        prometheus.io/port: "9890"
+        prometheus.io/path: "/metrics"
+    spec:
+      containers:
+      - name: fintech-lite
+        image: fintech-lite:latest
+        imagePullPolicy: IfNotPresent
+        ports:
+        - containerPort: 9890
+          name: http
+        env:
+        - name: GIN_MODE
+          valueFrom:
+            configMapKeyRef:
+              name: fintech-config
+              key: gin_mode
+        - name: DB_PATH
+          valueFrom:
+            configMapKeyRef:
+              name: fintech-config
+              key: db_path
+        - name: PORT
+          value: "8080"
+        volumeMounts:
+        - name: data-storage
+          mountPath: /app/data
+        livenessProbe:
+          httpGet:
+            path: /health
+            port: 8080
+            scheme: HTTP
+          initialDelaySeconds: 30
+          periodSeconds: 10
+          timeoutSeconds: 5
+          failureThreshold: 3
+        readinessProbe:
+          httpGet:
+            path: /health
+            port: 8080
+            scheme: HTTP
+          initialDelaySeconds: 5
+          periodSeconds: 5
+          timeoutSeconds: 3
+          failureThreshold: 1
+        resources:
+          requests:
+            memory: "64Mi"
+            cpu: "100m"
+          limits:
+            memory: "128Mi"
+            cpu: "200m"
+        securityContext:
+          runAsUser: 1000
+          runAsGroup: 1000
+          allowPrivilegeEscalation: false
+          readOnlyRootFilesystem: true
+      volumes:
+      - name: data-storage
+        persistentVolumeClaim:
+          claimName: fintech-pvc
+      securityContext:
+        runAsNonRoot: true

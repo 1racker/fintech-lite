@@ -1,0 +1,10 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: fintech-config
+  namespace: fintech
+data:
+  gin_mode: "release"
+  app_name: "FinTech-Lite"
+  app_env: "production"
+  db_path: "/app/data/fintech.db"
